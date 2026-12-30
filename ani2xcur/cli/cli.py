@@ -1,5 +1,6 @@
 """CLI 构建工具"""
 
+import inspect
 import logging
 from collections.abc import Callable
 from typing import Any
@@ -24,14 +25,19 @@ def _debug_option_callback(ctx: _click.Context, _param: _click.Parameter, value:
 
 def _make_debug_option() -> TyperOption:
     """创建可挂载到任意命令层级的 debug 选项。"""
-    return TyperOption(
-        param_decls=["--debug"],
-        is_flag=True,
-        is_eager=True,
-        expose_value=False,
-        help=DEBUG_OPTION_HELP,
-        callback=_debug_option_callback,
-    )
+    option_kwargs: dict[str, Any] = {
+        "param_decls": ["--debug"],
+        "is_flag": True,
+        "is_eager": True,
+        "expose_value": False,
+        "help": DEBUG_OPTION_HELP,
+        "callback": _debug_option_callback,
+    }
+    if "type_descriptor" in inspect.signature(TyperOption.__init__).parameters:
+        from typer._coercion import bool_flag_type_descriptor
+
+        option_kwargs["type_descriptor"] = bool_flag_type_descriptor()
+    return TyperOption(**option_kwargs)
 
 
 def _has_debug_option(params: list[_click.Parameter] | None) -> bool:
