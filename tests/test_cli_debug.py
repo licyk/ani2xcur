@@ -64,3 +64,25 @@ def test_imagemagick_command_is_not_exposed():
     assert help_result.exit_code == 0, help_result.exception
     assert "imagemagick" not in help_result.output.lower()
     assert command_result.exit_code != 0
+
+
+def test_make_debug_option_supports_legacy_typer_without_type_descriptor(monkeypatch):
+    from ani2xcur.cli import cli as cli_module
+
+    captured: dict[str, object] = {}
+
+    class LegacyTyperOption:
+        def __init__(self, *, param_decls, is_flag=None, is_eager=False, expose_value=True, help=None, callback=None):
+            captured["param_decls"] = param_decls
+            captured["is_flag"] = is_flag
+            captured["is_eager"] = is_eager
+            captured["expose_value"] = expose_value
+            captured["help"] = help
+            captured["callback"] = callback
+
+    monkeypatch.setattr(cli_module, "TyperOption", LegacyTyperOption)
+    option = cli_module._make_debug_option()
+
+    assert isinstance(option, LegacyTyperOption)
+    assert captured["param_decls"] == ["--debug"]
+    assert captured["is_flag"] is True
