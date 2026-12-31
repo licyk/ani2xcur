@@ -26,6 +26,7 @@ from ani2xcur.config import (
     SMART_FINDER_SEARCH_DEPTH,
 )
 from ani2xcur.logger import get_logger
+from ani2xcur.cli.options import bounded_option
 from ani2xcur.file_operations.archive_manager import (
     ArchiveFormat,
     create_archive,
@@ -67,10 +68,10 @@ def win2xcur(
     ] = False,
     shadow_opacity: Annotated[
         int,
-        typer.Option(
+        bounded_option(
             help="阴影的不透明度 (0 到 255)",
-            min=0,
-            max=255,
+            ge=0,
+            le=255,
         ),
     ] = 50,
     shadow_radius: Annotated[
@@ -111,10 +112,10 @@ def win2xcur(
     ] = None,
     xcursor_sizes: Annotated[
         list[int] | None,
-        typer.Option(
+        bounded_option(
             "--xcursor-size",
             help="转换为 Linux Xcursor 时写入的名义尺寸, 可重复传入；不传则使用默认尺寸列表",
-            min=1,
+            ge=1,
         ),
     ] = None,
     compress: Annotated[
